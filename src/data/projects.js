@@ -110,6 +110,14 @@ export const asciiBanners = [
     ],
   },
   // 3. Pixel robot — TODO: replace with your own art
+//         ▄▄████████████▄▄
+//        ██              ██
+//  ▄▄    ██  ██░    ██░  ██    ▄▄
+// ████   ██              ██   ████
+//  ▀▀    ██   ▀██████▀   ██    ▀▀
+//          ▀▀██████████▀▀
+//        ▄▄██████████████▄▄
+//        ███            ███
   {
     lines: [
       { text: '      ████████████        ', type: 'purple', tight: true },
@@ -288,23 +296,23 @@ export const easterEggs = {
 };
 
 // ===== ADVENTURE MAP =====
-// Map: 22 cols × 14 rows
+// Map: 25 cols × 14 rows
 // . = floor, # = wall, P = project, A = about, C = contact, S = skills
 const MAP_CHARS = [
-  '######################',  // 0
-  '#....................#',  // 1
-  '#..P...A..........C..#',  // 2
-  '#..P..........####..#',  // 3
-  '#....................#',  // 4
-  '#.......S............#',  // 5
-  '#....................#',  // 6
-  '#..P..........####..#',  // 7
-  '#..P................P#',  // 8
-  '#....................#',  // 9
-  '#.....P.....S........#',  // 10
-  '#....................#',  // 11
-  '#....................#',  // 12
-  '######################',  // 13
+  '#########################',  // 0: P@3, A@7, C@19, wall@16-20, P@6
+  '#.......................#',  // 1
+  '#..P...A...........C....#',  // 2: P@3, A@7, C@19, dots@20-23
+  '#..P...........#####....#',  // 3: P@3, wall@14-18, dots@19-23
+  '#.......................#',  // 4
+  '#.......S...............#',  // 5: S@9
+  '#.......................#',  // 6
+  '#..P.............#####..#',  // 7: P@3, wall@17-21, dots@22-23
+  '#..P.................P..#',  // 8: P@3, P@21
+  '#.......................#',  // 9
+  '#......P........S.......#',  // 10: P@6, S@15
+  '#.......................#',  // 11
+  '#.......................#',  // 12
+  '#########################',  // 13
 ];
 
 // Project tile positions (row/col maps to projects[] index)
@@ -312,8 +320,8 @@ const PROJECT_TILES = [
   { row: 2, col: 3, projectIdx: 0 },   // Alien Forge
   { row: 3, col: 3, projectIdx: 1 },   // Answer Quest
   { row: 8, col: 3, projectIdx: 2 },   // LSTM
-  { row: 8, col: 19, projectIdx: 3 },   // CG Homework
-  { row: 10, col: 5, projectIdx: 4 },  // QQ Bot
+  { row: 8, col: 21, projectIdx: 3 },  // CG Homework
+  { row: 10, col: 6, projectIdx: 4 },  // QQ Bot
 ];
 
 export const adventureMap = {
@@ -324,7 +332,77 @@ export const adventureMap = {
   playerStart: { row: 1, col: 1 },
   projectTiles: PROJECT_TILES,
   aboutTile: { row: 2, col: 7 },
-  contactTile: { row: 2, col: 18 },
+  contactTile: { row: 2, col: 19 },
   skillsTile: { row: 5, col: 9 },
-  skillsTile2: { row: 10, col: 14 },
+  skillsTile2: { row: 10, col: 15 },
 };
+
+// ===== RANDOM ENCOUNTERS =====
+export const encounters = [
+  {
+    type: 'trivia',
+    prompt: 'What game engine uses C# as its primary scripting language?',
+    options: ['Unity', 'Unreal', 'Godot', 'CryEngine'],
+    answer: 0,
+    reward: { type: 'project', projectIdx: 0 }, // Alien Forge
+  },
+  {
+    type: 'trivia',
+    prompt: 'Which framework is commonly used for training LSTM networks?',
+    options: ['TensorFlow', 'Pandas', 'PyTorch', 'D3.js'],
+    answer: 2,
+    reward: { type: 'project', projectIdx: 2 }, // LSTM
+  },
+  {
+    type: 'trivia',
+    prompt: 'What university does Wu You attend?',
+    options: ['Fudan University', 'Shanghai Jiao Tong', 'Tongji University', 'ECNU'],
+    answer: 1,
+    reward: { type: 'about' },
+  },
+  {
+    type: 'trivia',
+    prompt: 'Which technique renders 3D scenes by tracing light paths?',
+    options: ['Rasterization', 'Ray Tracing', 'Voxel Rendering', 'Splatting'],
+    answer: 1,
+    reward: { type: 'project', projectIdx: 3 }, // CG Homework
+  },
+  {
+    type: 'trivia',
+    prompt: 'What field combines autonomous agents with dynamic skill composition?',
+    options: ['Web Development', 'Agentic Systems', 'Database Design', 'Network Security'],
+    answer: 1,
+    reward: { type: 'skills' },
+  },
+  {
+    type: 'trivia',
+    prompt: 'What programming language is Unity primarily scripted in?',
+    options: ['C++', 'JavaScript', 'C#', 'Swift'],
+    answer: 2,
+    reward: { type: 'project', projectIdx: 0 },
+  },
+  {
+    type: 'reaction',
+    prompt: 'Click as fast as you can!',
+    reward: { type: 'project', projectIdx: 4 }, // QQ Bot
+  },
+  {
+    type: 'rps',
+    prompt: 'Rock Paper Scissors!',
+    reward: { type: 'contact' },
+  },
+  {
+    type: 'trivia',
+    prompt: 'Which Python library is used for deep learning research?',
+    options: ['NumPy', 'Matplotlib', 'PyTorch', 'Flask'],
+    answer: 2,
+    reward: { type: 'project', projectIdx: 2 },
+  },
+  {
+    type: 'trivia',
+    prompt: 'What does RPG stand for in game design?',
+    options: ['Rapid Pixel Graphics', 'Role Playing Game', 'Random Password Generator', 'Real-time Physics Grid'],
+    answer: 1,
+    reward: { type: 'project', projectIdx: 1 }, // Answer Quest
+  },
+];

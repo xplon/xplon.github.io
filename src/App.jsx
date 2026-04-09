@@ -10,6 +10,7 @@ import {
   contactOutput,
   easterEggs,
   adventureMap,
+  encounters,
 } from './data/projects';
 import { SpaceView } from './SpaceView';
 
@@ -305,19 +306,274 @@ function AdventureModal({ type, data, onClose }) {
   );
 }
 
+// ===== ENCOUNTER MODAL =====
+function EncounterModal({ encounter, onWin, onLose, onSkip }) {
+  const [phase, setPhase] = useState('question'); // 'question' | 'result'
+  const [result, setResult] = useState(null);    // 'correct' | 'wrong' | null
+  const [rpsChoice, setRpsChoice] = useState(null);
+  const [rpsEnemy, setRpsEnemy] = useState(null);
+  const [reactionStart, setReactionStart] = useState(null);
+  const [reactionState, setReactionState] = useState('idle'); // 'idle' | 'waiting' | 'go' | 'too_slow' | 'success'
+  const timerRef = useRef(null);
+  const clickTimeRef = useRef(null);
+
+  // Start reaction test
+  const startReaction = useCallback(() => {
+    setReactionState('waiting');
+    const wait = 2000 + Math.random() * 3000;
+    timerRef.current = setTimeout(() => {
+      setReactionState('go');
+      setReactionStart(Date.now());
+      clickTimeRef.current = null;
+    }, wait);
+  }, []);
+
+  // Clean up timer on unmount
+  useEffect(() => {
+    return () => { if (timerRef.current) clearTimeout(timerRef.current); };
+  }, []);
+
+  // RPS click handler
+  const handleRps = (choice) => {
+    const choices = ['rock', 'paper', 'scissors'];
+    const enemy = choices[Math.floor(Math.random() * 3)];
+    setRpsChoice(choice);
+    setRpsEnemy(enemy);
+    setPhase('result');
+
+    const win = (choice === 'rock' && enemy === 'scissors') ||
+                (choice === 'paper' && enemy === 'rock') ||
+                (choice === 'scissors' && enemy === 'paper');
+    const draw = choice === enemy;
+
+    if (draw) {
+      setResult('draw');
+    } else if (win) {
+      setResult('correct');
+    } else {
+      setResult('wrong');
+    }
+  };
+
+  // RPS icons
+  const rpsIcons = { rock: '🪨', paper: '📄', scissors: '✂️' };
+  const rpsResult = (choice, enemy) => {
+    if (choice === enemy) return 'draw';
+    if ((choice === 'rock' && enemy === 'scissors') ||
+        (choice === 'paper' && enemy === 'rock') ||
+        (choice === 'scissors' && enemy === 'paper')) return 'win';
+    return 'lose';
+  };
+
+  const handleReactionClick = () => {
+    if (reactionState === 'waiting') {
+      // Clicked too early!
+      clearTimeout(timerRef.current);
+      setReactionState('too_early');
+      setPhase('result');
+      setResult('wrong');
+      return;
+    }
+    if (reactionState === 'go') {
+      const elapsed = Date.now() - reactionStart;
+      setReactionState('success');
+      setPhase('result');
+      if (elapsed < 500) {
+        setResult('correct');
+      } else {
+        setResult('wrong');
+      }
+    }
+  };
+
+  const handleWin = () => {
+    onWin();
+  };
+
+  const handleLose = () => {
+    onLose();
+  };
+
+  const isCorrect = result === 'correct';
+
+  // Render RPS
+  if (encounter.type === 'rps') {
+    return (
+      <div className="adventure-modal-overlay" onClick={onSkip}>
+        <div className="encounter-modal" onClick={(e) => e.stopPropagation()}>
+          <button className="adventure-modal-close" onClick={onSkip}>[X]</button>
+          <div className="encounter-title">ENCOUNTER</div>
+          <div className="encounter-prompt">{encounter.prompt}</div>
+
+          {phase === 'question' && (
+            <div className="rps-container">
+              {['rock', 'paper', 'scissors'].map((choice) => (
+                <button key={choice} className="rps-btn" onClick={() => handleRps(choice)}>
+                  {rpsIcons[choice]}
+                  <span className="rps-label">{choice}</span>
+                </button>
+              ))}
+            </div>
+          )}
+
+          {phase === 'result' && (
+            <div className={`encounter-result ${isCorrect ? 'encounter-correct' : (result === 'draw' ? 'encounter-draw' : 'encounter-wrong')}`}>
+              <div className="rps-showdown">
+                <div className="rps-player">
+                  <span className="rps-big">{rpsIcons[rpsChoice]}</span>
+                  <span>You</span>
+                </div>
+                <div className="rps-vs">VS</div>
+                <div className="rps-enemy">
+                  <span className="rps-big">{rpsIcons[rpsEnemy]}</span>
+                  <span>Enemy</span>
+                </div>
+              </div>
+              <div className="rps-outcome">
+                {result === 'draw' ? "It's a draw!" : isCorrect ? 'You win!' : 'You lose...'}
+              </div>
+              <div className="encounter-actions">
+                {isCorrect ? (
+                  <button className="encounter-btn encounter-btn-win" onClick={handleWin}>Claim Reward!</button>
+                ) : result === 'draw' ? (
+                  <button className="encounter-btn" onClick={() => { setPhase('question'); setResult(null); }}>Rematch!</button>
+                ) : (
+                  <button className="encounter-btn" onClick={handleLose}>Try Again</button>
+                )}
+                <button className="encounter-btn encounter-btn-skip" onClick={onSkip}>Skip</button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // Render Reaction
+  if (encounter.type === 'reaction') {
+    return (
+      <div className="adventure-modal-overlay" onClick={onSkip}>
+        <div className="encounter-modal" onClick={(e) => e.stopPropagation()}>
+          <button className="adventure-modal-close" onClick={onSkip}>[X]</button>
+          <div className="encounter-title">ENCOUNTER</div>
+
+          {phase === 'question' && reactionState === 'idle' && (
+            <>
+              <div className="encounter-prompt">{encounter.prompt}</div>
+              <button className="encounter-btn" onClick={startReaction}>Start</button>
+            </>
+          )}
+
+          {reactionState === 'waiting' && (
+            <div className="reaction-area" onClick={handleReactionClick}>
+              <div className="reaction-wait">WAIT...</div>
+              <div className="reaction-hint">(don't click yet!)</div>
+            </div>
+          )}
+
+          {reactionState === 'go' && (
+            <div className="reaction-area reaction-go" onClick={handleReactionClick}>
+              <div className="reaction-go-text">GO!</div>
+            </div>
+          )}
+
+          {reactionState === 'too_early' && (
+            <div className="encounter-result encounter-wrong">
+              <div className="reaction-outcome">Too early! Wait for GO!</div>
+              <div className="encounter-actions">
+                <button className="encounter-btn" onClick={() => { setPhase('question'); setReactionState('idle'); setResult(null); }}>Retry</button>
+                <button className="encounter-btn encounter-btn-skip" onClick={onSkip}>Skip</button>
+              </div>
+            </div>
+          )}
+
+          {phase === 'result' && (
+            <div className={`encounter-result ${isCorrect ? 'encounter-correct' : 'encounter-wrong'}`}>
+              <div className="reaction-outcome">
+                {isCorrect ? `Lightning fast! ${Date.now() - reactionStart}ms` : 'Too slow!'}
+              </div>
+              <div className="encounter-actions">
+                {isCorrect ? (
+                  <button className="encounter-btn encounter-btn-win" onClick={handleWin}>Claim Reward!</button>
+                ) : (
+                  <button className="encounter-btn" onClick={() => { setPhase('question'); setReactionState('idle'); setResult(null); }}>Try Again</button>
+                )}
+                <button className="encounter-btn encounter-btn-skip" onClick={onSkip}>Skip</button>
+              </div>
+            </div>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  // Render Trivia
+  return (
+    <div className="adventure-modal-overlay" onClick={onSkip}>
+      <div className="encounter-modal" onClick={(e) => e.stopPropagation()}>
+        <button className="adventure-modal-close" onClick={onSkip}>[X]</button>
+        <div className="encounter-title">ENCOUNTER</div>
+        <div className="encounter-prompt">{encounter.prompt}</div>
+
+        {phase === 'question' && (
+          <div className="encounter-options">
+            {encounter.options.map((opt, i) => (
+              <button
+                key={i}
+                className="encounter-option"
+                onClick={() => {
+                  setPhase('result');
+                  setResult(i === encounter.answer ? 'correct' : 'wrong');
+                }}
+              >
+                <span className="encounter-option-letter">{String.fromCharCode(65 + i)}</span>
+                {opt}
+              </button>
+            ))}
+          </div>
+        )}
+
+        {phase === 'result' && (
+          <div className={`encounter-result ${isCorrect ? 'encounter-correct' : 'encounter-wrong'}`}>
+            <div className="encounter-outcome">
+              {isCorrect ? 'Correct!' : `Wrong! The answer is ${String.fromCharCode(65 + encounter.answer)}: ${encounter.options[encounter.answer]}`}
+            </div>
+            <div className="encounter-actions">
+              {isCorrect ? (
+                <button className="encounter-btn encounter-btn-win" onClick={handleWin}>Claim Reward!</button>
+              ) : (
+                <button className="encounter-btn" onClick={() => { setPhase('question'); setResult(null); }}>Try Again</button>
+              )}
+              <button className="encounter-btn encounter-btn-skip" onClick={onSkip}>Skip</button>
+            </div>
+          </div>
+        )}
+      </div>
+    </div>
+  );
+}
+
 // Main adventure component
 function AdventureSection() {
   const [playerPos, setPlayerPos] = useState(adventureMap.playerStart);
-  const [modal, setModal] = useState(null); // null | { type, data }
+  const [modal, setModal] = useState(null);
+  const [encounter, setEncounter] = useState(null); // active encounter
+  const [encounterReward, setEncounterReward] = useState(null); // shown after win
+  const posRef = useRef(adventureMap.playerStart);
   const mapRef = useRef(null);
 
   const { chars, rows, cols, tileSize, projectTiles, aboutTile, contactTile, skillsTile, skillsTile2 } = adventureMap;
 
+  // Keep ref in sync with state
+  useEffect(() => {
+    posRef.current = playerPos;
+  }, [playerPos]);
+
   // Get tile type at position
   const getTileType = useCallback((row, col) => {
     if (row < 0 || row >= rows || col < 0 || col >= cols) return 'wall';
-    const char = chars[row][col];
-    if (char === '#') return 'wall';
+    const char = chars[row]?.[col];
+    if (!char || char === '#') return 'wall';
     if (char === '.') return 'floor';
     return char;
   }, [chars, rows, cols]);
@@ -333,76 +589,84 @@ function AdventureSection() {
     return null;
   }, [projectTiles, aboutTile, contactTile, skillsTile, skillsTile2]);
 
-  // Move player
-  const move = useCallback((dr, dc) => {
-    setPlayerPos((prev) => {
-      const newRow = prev.row + dr;
-      const newCol = prev.col + dc;
-      if (getTileType(newRow, newCol) === 'wall') return prev;
-      setPlayerPos.__interact = { row: newRow, col: newCol };
-      return { row: newRow, col: newCol };
-    });
-  }, [getTileType]);
+  // Get reward data from encounter
+  const getRewardData = (reward) => {
+    if (reward.type === 'project') return { type: 'project', data: projects[reward.projectIdx] };
+    return { type: reward.type, data: null };
+  };
+
+  // Trigger a random encounter
+  const triggerEncounter = () => {
+    const enc = encounters[Math.floor(Math.random() * encounters.length)];
+    setEncounter(enc);
+  };
 
   // Keyboard controls
   useEffect(() => {
     const handler = (e) => {
-      if (modal) return; // don't move while modal is open
+      // If encounter is active, only Escape closes it
+      if (encounter || encounterReward) {
+        if (e.key === 'Escape') {
+          setEncounter(null);
+          setEncounterReward(null);
+        }
+        return;
+      }
+
+      if (modal) return;
+      const current = posRef.current;
+      let newPos = null;
+
       switch (e.key) {
         case 'ArrowUp': case 'w': case 'W':
           e.preventDefault();
-          setPlayerPos((prev) => {
-            const nr = prev.row - 1;
-            return getTileType(nr, prev.col) === 'wall' ? prev : { row: nr, col: prev.col };
-          });
+          newPos = { row: current.row - 1, col: current.col };
           break;
         case 'ArrowDown': case 's': case 'S':
           e.preventDefault();
-          setPlayerPos((prev) => {
-            const nr = prev.row + 1;
-            return getTileType(nr, prev.col) === 'wall' ? prev : { row: nr, col: prev.col };
-          });
+          newPos = { row: current.row + 1, col: current.col };
           break;
         case 'ArrowLeft': case 'a': case 'A':
           e.preventDefault();
-          setPlayerPos((prev) => {
-            const nc = prev.col - 1;
-            return getTileType(prev.row, nc) === 'wall' ? prev : { row: prev.row, col: nc };
-          });
+          newPos = { row: current.row, col: current.col - 1 };
           break;
         case 'ArrowRight': case 'd': case 'D':
           e.preventDefault();
-          setPlayerPos((prev) => {
-            const nc = prev.col + 1;
-            return getTileType(prev.row, nc) === 'wall' ? prev : { row: prev.row, col: nc };
-          });
+          newPos = { row: current.row, col: current.col + 1 };
           break;
         case 'Enter': case ' ':
           e.preventDefault();
-          setPlayerPos((prev) => {
-            const interact = getInteraction(prev.row, prev.col);
-            if (interact) setModal(interact);
-            return prev;
-          });
-          break;
-        default: break;
+          const interact = getInteraction(current.row, current.col);
+          if (interact) {
+            setModal(interact);
+          } else {
+            // Random encounter on floor tile
+            if (Math.random() < 0.2) {
+              triggerEncounter();
+            }
+          }
+          return;
+        default: return;
+      }
+
+      if (newPos) {
+        if (newPos.row < 0 || newPos.row >= rows || newPos.col < 0 || newPos.col >= cols) return;
+        const char = chars[newPos.row]?.[newPos.col];
+        if (char === '#') return;
+        setPlayerPos(newPos);
+        // Small chance of encounter after moving to floor tile
+        if (char === '.' && Math.random() < 0.1) {
+          setTimeout(() => triggerEncounter(), 100);
+        }
       }
     };
+
     window.addEventListener('keydown', handler);
     return () => window.removeEventListener('keydown', handler);
-  }, [getTileType, getInteraction, modal]);
-
-  // Check for interaction on player position change
-  useEffect(() => {
-    const interact = getInteraction(playerPos.row, playerPos.col);
-    if (interact) {
-      // Auto-show modal on stepping onto tile (optional: remove if too annoying)
-      // setModal(interact);
-    }
-  }, [playerPos, getInteraction]);
+  }, [chars, rows, cols, getInteraction, modal, encounter, encounterReward]);
 
   // Build map grid
-  const tileChars = { '#': '#', '.': '·', P: 'P', A: 'A', C: 'C', S: 'S' };
+  const tileChars = { '#': '#', '.': '·', P: 'P', A: 'A', C: 'C', S: 'S', '?': '?', '!': '!', '*': '*' };
 
   return (
     <div className="adventure-section">
@@ -437,11 +701,13 @@ function AdventureSection() {
                   if (isPlayer) {
                     if (interact) setModal(interact);
                   } else if (type !== 'wall') {
-                    // Walk to clicked position (simple pathfinding: just set position if same row/col or next to it)
                     const dr = rowIdx - playerPos.row;
                     const dc = colIdx - playerPos.col;
-                    if (Math.abs(dr) + Math.abs(dc) === 1 && getTileType(rowIdx, colIdx) !== 'wall') {
-                      setPlayerPos({ row: rowIdx, col: colIdx });
+                    if (Math.abs(dr) + Math.abs(dc) === 1) {
+                      const targetChar = chars[rowIdx]?.[colIdx];
+                      if (targetChar !== '#') {
+                        setPlayerPos({ row: rowIdx, col: colIdx });
+                      }
                     }
                   }
                 }}
@@ -474,6 +740,37 @@ function AdventureSection() {
       </div>
 
       {/* Modal */}
+      {/* Encounter Modal */}
+      {encounter && !encounterReward && (
+        <EncounterModal
+          encounter={encounter}
+          onWin={() => {
+            setEncounterReward(getRewardData(encounter.reward));
+          }}
+          onLose={() => {
+            // Already handled by retry in EncounterModal
+          }}
+          onSkip={() => {
+            setEncounter(null);
+          }}
+        />
+      )}
+
+      {/* Reward Reveal */}
+      {encounterReward && (
+        <div className="adventure-modal-overlay" onClick={() => { setEncounterReward(null); setEncounter(null); }}>
+          <div className="adventure-modal encounter-reward-modal" onClick={(e) => e.stopPropagation()}>
+            <div className="encounter-reward-banner">DISCOVERY!</div>
+            <AdventureModal
+              type={encounterReward.type}
+              data={encounterReward.data}
+              onClose={() => { setEncounterReward(null); setEncounter(null); }}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* Tile Interaction Modal */}
       {modal && (
         <AdventureModal
           type={modal.type}
