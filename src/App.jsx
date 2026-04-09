@@ -11,6 +11,7 @@ import {
   easterEggs,
   adventureMap,
 } from './data/projects';
+import { SpaceView } from './SpaceView';
 
 // ===== TYPEWRITER HOOK =====
 function useTypewriter(text, speed = 20, enabled = true) {
@@ -534,7 +535,7 @@ function App() {
   const [commandHistory, setCommandHistory] = useState([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
   const [theme, setTheme] = useState('terminal');
-  const [view, setView] = useState('terminal'); // 'terminal' | 'portfolio' | 'adventure'
+  const [view, setView] = useState('terminal'); // 'terminal' | 'portfolio' | 'adventure' | 'space'
   const inputRef = useRef(null);
   const bodyRef = useRef(null);
   const terminalRef = useRef(null);
@@ -819,6 +820,12 @@ function App() {
         >
           Adventure
         </button>
+        <button
+          className={`view-btn ${view === 'space' ? 'active' : ''}`}
+          onClick={() => setView('space')}
+        >
+          3D Space
+        </button>
       </div>
 
       {/* Terminal view */}
@@ -900,6 +907,9 @@ function App() {
 
       {/* Adventure view */}
       {view === 'adventure' && <AdventureSection />}
+
+      {/* 3D Space view */}
+      {view === 'space' && <SpaceView theme={theme} />}
 
       {/* Theme toggle */}
       <div className="theme-toggle">
