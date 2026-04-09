@@ -824,3 +824,370 @@ a:hover { text-decoration: underline; }
   font-family: var(--font-mono);
   letter-spacing: 0.5px;
 }
+
+/* ===== ADVENTURE VIEW ===== */
+.adventure-section {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: 920px;
+  animation: fadeIn 0.4s ease-out;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.adventure-hud {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+  border-radius: 8px;
+}
+
+.adventure-hud-title {
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--accent-primary);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+}
+
+.adventure-hud-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+}
+
+.adventure-map {
+  border: 2px solid var(--border-color);
+  border-radius: 4px;
+  overflow: hidden;
+  background: var(--bg-primary);
+  box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+}
+
+.adventure-tile {
+  width: 28px;
+  height: 28px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 14px;
+  font-family: var(--font-mono);
+  cursor: default;
+  position: relative;
+  user-select: none;
+}
+
+.adventure-tile-floor {
+  color: var(--text-muted);
+  opacity: 0.3;
+  background: var(--bg-primary);
+}
+
+.adventure-tile-wall {
+  color: var(--border-color);
+  background: var(--bg-secondary);
+}
+
+.adventure-tile-P.has-interact,
+.adventure-tile-A.has-interact,
+.adventure-tile-C.has-interact,
+.adventure-tile-S.has-interact {
+  cursor: pointer;
+}
+
+.adventure-tile-P.has-interact {
+  color: var(--accent-primary);
+  background: rgba(192, 132, 252, 0.1);
+  animation: tile-pulse 2s ease-in-out infinite;
+}
+
+.adventure-tile-A.has-interact {
+  color: var(--accent-cyan);
+  background: rgba(34, 211, 238, 0.08);
+  animation: tile-pulse-cyan 2s ease-in-out infinite;
+}
+
+.adventure-tile-C.has-interact {
+  color: var(--accent-yellow);
+  background: rgba(251, 191, 36, 0.08);
+  animation: tile-pulse-yellow 2s ease-in-out infinite;
+}
+
+.adventure-tile-S.has-interact {
+  color: var(--accent-green);
+  background: rgba(74, 222, 128, 0.08);
+  animation: tile-pulse-green 2s ease-in-out infinite;
+}
+
+.adventure-tile.has-player {
+  z-index: 2;
+}
+
+.tile-char {
+  font-size: 13px;
+  line-height: 1;
+  opacity: 0.6;
+}
+
+.tile-char.P, .tile-char.A, .tile-char.C, .tile-char.S {
+  font-weight: 700;
+  opacity: 1;
+  font-size: 14px;
+}
+
+.player-sprite {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+  animation: player-idle 1s ease-in-out infinite;
+}
+
+/* Legend */
+.adventure-legend {
+  display: flex;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.legend-sym-P {
+  color: var(--accent-primary);
+  font-weight: 700;
+}
+.legend-sym-A {
+  color: var(--accent-cyan);
+  font-weight: 700;
+}
+.legend-sym-C {
+  color: var(--accent-yellow);
+  font-weight: 700;
+}
+.legend-sym-S {
+  color: var(--accent-green);
+  font-weight: 700;
+}
+.legend-sym-player {
+  color: var(--accent-primary);
+  font-weight: 700;
+}
+
+/* ===== ADVENTURE MODAL ===== */
+.adventure-modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.7);
+  backdrop-filter: blur(4px);
+  z-index: 100;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  animation: fadeIn 0.2s ease-out;
+}
+
+.adventure-modal {
+  position: relative;
+  background: var(--bg-card);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  padding: 24px 28px;
+  max-width: 480px;
+  width: 90%;
+  text-align: left;
+  box-shadow: 0 20px 60px rgba(0,0,0,0.5), 0 0 40px rgba(192, 132, 252, 0.05);
+  animation: fadeIn 0.25s ease-out;
+}
+
+.adventure-modal-close {
+  position: absolute;
+  top: 12px;
+  right: 14px;
+  background: transparent;
+  border: none;
+  color: var(--text-muted);
+  font-family: var(--font-mono);
+  font-size: 13px;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.adventure-modal-close:hover {
+  color: var(--accent-red);
+}
+
+.adventure-modal-icon {
+  width: 40px;
+  height: 40px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 18px;
+  font-weight: 700;
+  margin-bottom: 12px;
+}
+
+.tile-icon-P {
+  background: rgba(192, 132, 252, 0.15);
+  color: var(--accent-primary);
+  border: 1px solid rgba(192, 132, 252, 0.3);
+}
+.tile-icon-A {
+  background: rgba(34, 211, 238, 0.1);
+  color: var(--accent-cyan);
+  border: 1px solid rgba(34, 211, 238, 0.3);
+}
+.tile-icon-C {
+  background: rgba(251, 191, 36, 0.1);
+  color: var(--accent-yellow);
+  border: 1px solid rgba(251, 191, 36, 0.3);
+}
+.tile-icon-S {
+  background: rgba(74, 222, 128, 0.1);
+  color: var(--accent-green);
+  border: 1px solid rgba(74, 222, 128, 0.3);
+}
+
+.adventure-modal-name {
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text-h);
+  margin-bottom: 10px;
+  font-family: var(--font-mono);
+}
+
+.adventure-modal-desc {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.7;
+  margin-bottom: 14px;
+}
+
+.adventure-modal-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 14px;
+}
+
+.adventure-modal-link {
+  display: inline-block;
+  font-size: 13px;
+  color: var(--accent-primary);
+  font-family: var(--font-mono);
+  text-decoration: none;
+  padding: 6px 14px;
+  border: 1px solid rgba(192, 132, 252, 0.3);
+  border-radius: 6px;
+  transition: all 0.2s;
+}
+
+.adventure-modal-link:hover {
+  background: rgba(192, 132, 252, 0.1);
+  text-decoration: none;
+}
+
+.adventure-modal-skills {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-height: 300px;
+  overflow-y: auto;
+}
+
+.adventure-modal-skill-cat {
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 2px;
+  color: var(--accent-primary);
+  margin-bottom: 4px;
+  margin-top: 4px;
+}
+
+.adventure-modal-skill-row {
+  display: grid;
+  grid-template-columns: 80px 1fr 36px;
+  gap: 10px;
+  align-items: center;
+}
+
+.adventure-modal-hint {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 16px;
+  text-align: center;
+  border-top: 1px solid var(--border-color);
+  padding-top: 12px;
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes player-idle {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-2px); }
+}
+
+@keyframes tile-pulse {
+  0%, 100% { box-shadow: inset 0 0 0 rgba(192, 132, 252, 0); }
+  50% { box-shadow: inset 0 0 8px rgba(192, 132, 252, 0.3); }
+}
+
+@keyframes tile-pulse-cyan {
+  0%, 100% { box-shadow: inset 0 0 0 rgba(34, 211, 238, 0); }
+  50% { box-shadow: inset 0 0 8px rgba(34, 211, 238, 0.3); }
+}
+
+@keyframes tile-pulse-yellow {
+  0%, 100% { box-shadow: inset 0 0 0 rgba(251, 191, 36, 0); }
+  50% { box-shadow: inset 0 0 8px rgba(251, 191, 36, 0.3); }
+}
+
+@keyframes tile-pulse-green {
+  0%, 100% { box-shadow: inset 0 0 0 rgba(74, 222, 128, 0); }
+  50% { box-shadow: inset 0 0 8px rgba(74, 222, 128, 0.3); }
+}
+
+/* ===== THEME: HACKER — adventure ===== */
+.theme-hacker .adventure-hud-title { color: #4ade80; }
+.theme-hacker .tile-icon-P {
+  background: rgba(74, 222, 128, 0.15);
+  border-color: rgba(74, 222, 128, 0.3);
+  color: #4ade80;
+}
+.theme-hacker .adventure-modal-link {
+  color: #4ade80;
+  border-color: rgba(74, 222, 128, 0.3);
+}
+.theme-hacker .adventure-modal-link:hover { background: rgba(74, 222, 128, 0.1); }
+.theme-hacker .adventure-modal-skill-cat { color: #4ade80; }
+.theme-hacker .legend-sym-P, .theme-hacker .legend-sym-player { color: #4ade80; }
+.theme-hacker .player-sprite svg rect:first-child { fill: #4ade80; }
+.theme-hacker .player-sprite svg rect:nth-child(2) { fill: #22d3ee; }
+
+/* ===== THEME: RETRO — adventure ===== */
+.theme-retro .adventure-hud-title { color: #fbbf24; }
+.theme-retro .tile-icon-P {
+  background: rgba(251, 191, 36, 0.15);
+  border-color: rgba(251, 191, 36, 0.3);
+  color: #fbbf24;
+}
+.theme-retro .adventure-modal-link {
+  color: #fbbf24;
+  border-color: rgba(251, 191, 36, 0.3);
+}
+.theme-retro .adventure-modal-link:hover { background: rgba(251, 191, 36, 0.1); }
+.theme-retro .adventure-modal-skill-cat { color: #fbbf24; }
+.theme-retro .legend-sym-P, .theme-retro .legend-sym-player { color: #fbbf24; }
+.theme-retro .player-sprite svg rect:first-child { fill: #fbbf24; }
+.theme-retro .player-sprite svg rect:nth-child(2) { fill: #f97316; }

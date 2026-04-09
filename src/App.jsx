@@ -9,6 +9,7 @@ import {
   aboutOutput,
   contactOutput,
   easterEggs,
+  adventureMap,
 } from './data/projects';
 
 // ===== TYPEWRITER HOOK =====
@@ -211,7 +212,279 @@ function TerminalOutput({ lines }) {
   );
 }
 
-// ===== PORTFOLIO SECTION (traditional card view) =====
+// ===== ADVENTURE MAP =====
+// Tile renderer
+function Tile({ type, char, discovered }) {
+  const cls = `tile tile-${type}${discovered ? ' discovered' : ''}`;
+  return <div className={cls}>{char}</div>;
+}
+
+// Interaction modal
+function AdventureModal({ type, data, onClose }) {
+  useEffect(() => {
+    const handler = (e) => { if (e.key === 'Escape') onClose(); };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [onClose]);
+
+  return (
+    <div className="adventure-modal-overlay" onClick={onClose}>
+      <div className="adventure-modal" onClick={(e) => e.stopPropagation()}>
+        <button className="adventure-modal-close" onClick={onClose}>[X]</button>
+
+        {type === 'project' && data && (
+          <>
+            <div className="adventure-modal-icon tile-icon-P">
+              {data.name.charAt(0)}
+            </div>
+            <div className="adventure-modal-name">/ {data.name}</div>
+            <div className="adventure-modal-desc">{data.desc}</div>
+            <div className="adventure-modal-tags">
+              {data.tags.map((t) => <span key={t} className="tag">{t}</span>)}
+              {data.status === 'active' && <span className="tag tag-green">active</span>}
+            </div>
+            <a className="adventure-modal-link" href={data.github} target="_blank" rel="noopener noreferrer">
+              [View on GitHub]
+            </a>
+          </>
+        )}
+
+        {type === 'about' && (
+          <>
+            <div className="adventure-modal-icon tile-icon-A">?</div>
+            <div className="adventure-modal-name">About Me</div>
+            <div className="adventure-modal-desc">
+              Hi, I'm Wu You (吴优) — a game developer & AI researcher.<br /><br />
+              Currently pursuing my degree at Shanghai Jiao Tong University.<br />
+              I build systems that are both fun to play AND smart.<br /><br />
+              Right now working on Agentic & Skill systems research.
+            </div>
+          </>
+        )}
+
+        {type === 'contact' && (
+          <>
+            <div className="adventure-modal-icon tile-icon-C">@</div>
+            <div className="adventure-modal-name">Contact</div>
+            <div className="adventure-modal-desc">
+              GitHub: <a href={profile.github} target="_blank" rel="noopener noreferrer">{profile.github}</a><br />
+              Email: <a href={`mailto:${profile.email}`}>{profile.email}</a><br />
+              Location: Shanghai, China<br />
+              School: Shanghai Jiao Tong University
+            </div>
+          </>
+        )}
+
+        {type === 'skills' && (
+          <>
+            <div className="adventure-modal-icon tile-icon-S">S</div>
+            <div className="adventure-modal-name">Skills</div>
+            <div className="adventure-modal-skills">
+              {Object.entries(skills).map(([cat, items]) => (
+                <div key={cat}>
+                  <div className="adventure-modal-skill-cat">{cat}</div>
+                  {items.map((s) => (
+                    <div key={s.name} className="adventure-modal-skill-row">
+                      <span className="skill-name">{s.name}</span>
+                      <div className="skill-bar">
+                        <div className={`skill-bar-fill ${s.color}`} style={{ width: `${s.level}%` }} />
+                      </div>
+                      <span className="skill-pct">{s.level}%</span>
+                    </div>
+                  ))}
+                </div>
+              ))}
+            </div>
+          </>
+        )}
+
+        <div className="adventure-modal-hint">Press [Esc] or click outside to close</div>
+      </div>
+    </div>
+  );
+}
+
+// Main adventure component
+function AdventureSection() {
+  const [playerPos, setPlayerPos] = useState(adventureMap.playerStart);
+  const [modal, setModal] = useState(null); // null | { type, data }
+  const mapRef = useRef(null);
+
+  const { chars, rows, cols, tileSize, projectTiles, aboutTile, contactTile, skillsTile, skillsTile2 } = adventureMap;
+
+  // Get tile type at position
+  const getTileType = useCallback((row, col) => {
+    if (row < 0 || row >= rows || col < 0 || col >= cols) return 'wall';
+    const char = chars[row][col];
+    if (char === '#') return 'wall';
+    if (char === '.') return 'floor';
+    return char;
+  }, [chars, rows, cols]);
+
+  // Check if position has an interaction
+  const getInteraction = useCallback((row, col) => {
+    const pt = projectTiles.find((t) => t.row === row && t.col === col);
+    if (pt) return { type: 'project', data: projects[pt.projectIdx] };
+    if (row === aboutTile.row && col === aboutTile.col) return { type: 'about', data: null };
+    if (row === contactTile.row && col === contactTile.col) return { type: 'contact', data: null };
+    if ((row === skillsTile.row && col === skillsTile.col) ||
+        (row === skillsTile2.row && col === skillsTile2.col)) return { type: 'skills', data: null };
+    return null;
+  }, [projectTiles, aboutTile, contactTile, skillsTile, skillsTile2]);
+
+  // Move player
+  const move = useCallback((dr, dc) => {
+    setPlayerPos((prev) => {
+      const newRow = prev.row + dr;
+      const newCol = prev.col + dc;
+      if (getTileType(newRow, newCol) === 'wall') return prev;
+      setPlayerPos.__interact = { row: newRow, col: newCol };
+      return { row: newRow, col: newCol };
+    });
+  }, [getTileType]);
+
+  // Keyboard controls
+  useEffect(() => {
+    const handler = (e) => {
+      if (modal) return; // don't move while modal is open
+      switch (e.key) {
+        case 'ArrowUp': case 'w': case 'W':
+          e.preventDefault();
+          setPlayerPos((prev) => {
+            const nr = prev.row - 1;
+            return getTileType(nr, prev.col) === 'wall' ? prev : { row: nr, col: prev.col };
+          });
+          break;
+        case 'ArrowDown': case 's': case 'S':
+          e.preventDefault();
+          setPlayerPos((prev) => {
+            const nr = prev.row + 1;
+            return getTileType(nr, prev.col) === 'wall' ? prev : { row: nr, col: prev.col };
+          });
+          break;
+        case 'ArrowLeft': case 'a': case 'A':
+          e.preventDefault();
+          setPlayerPos((prev) => {
+            const nc = prev.col - 1;
+            return getTileType(prev.row, nc) === 'wall' ? prev : { row: prev.row, col: nc };
+          });
+          break;
+        case 'ArrowRight': case 'd': case 'D':
+          e.preventDefault();
+          setPlayerPos((prev) => {
+            const nc = prev.col + 1;
+            return getTileType(prev.row, nc) === 'wall' ? prev : { row: prev.row, col: nc };
+          });
+          break;
+        case 'Enter': case ' ':
+          e.preventDefault();
+          setPlayerPos((prev) => {
+            const interact = getInteraction(prev.row, prev.col);
+            if (interact) setModal(interact);
+            return prev;
+          });
+          break;
+        default: break;
+      }
+    };
+    window.addEventListener('keydown', handler);
+    return () => window.removeEventListener('keydown', handler);
+  }, [getTileType, getInteraction, modal]);
+
+  // Check for interaction on player position change
+  useEffect(() => {
+    const interact = getInteraction(playerPos.row, playerPos.col);
+    if (interact) {
+      // Auto-show modal on stepping onto tile (optional: remove if too annoying)
+      // setModal(interact);
+    }
+  }, [playerPos, getInteraction]);
+
+  // Build map grid
+  const tileChars = { '#': '#', '.': '·', P: 'P', A: 'A', C: 'C', S: 'S' };
+
+  return (
+    <div className="adventure-section">
+      {/* HUD */}
+      <div className="adventure-hud">
+        <span className="adventure-hud-title">ADVENTURE MODE</span>
+        <span className="adventure-hud-hint">
+          WASD / Arrows: move &nbsp;|&nbsp; Enter/Space: interact &nbsp;|&nbsp; [X]: close
+        </span>
+      </div>
+
+      {/* Map */}
+      <div
+        className="adventure-map"
+        ref={mapRef}
+        style={{
+          display: 'grid',
+          gridTemplateColumns: `repeat(${cols}, ${tileSize}px)`,
+          gridTemplateRows: `repeat(${rows}, ${tileSize}px)`,
+        }}
+      >
+        {chars.map((rowStr, rowIdx) =>
+          [...rowStr].map((char, colIdx) => {
+            const isPlayer = playerPos.row === rowIdx && playerPos.col === colIdx;
+            const interact = getInteraction(rowIdx, colIdx);
+            const type = getTileType(rowIdx, colIdx);
+            return (
+              <div
+                key={`${rowIdx}-${colIdx}`}
+                className={`adventure-tile adventure-tile-${type}${interact ? ' has-interact' : ''}${isPlayer ? ' has-player' : ''}`}
+                onClick={() => {
+                  if (isPlayer) {
+                    if (interact) setModal(interact);
+                  } else if (type !== 'wall') {
+                    // Walk to clicked position (simple pathfinding: just set position if same row/col or next to it)
+                    const dr = rowIdx - playerPos.row;
+                    const dc = colIdx - playerPos.col;
+                    if (Math.abs(dr) + Math.abs(dc) === 1 && getTileType(rowIdx, colIdx) !== 'wall') {
+                      setPlayerPos({ row: rowIdx, col: colIdx });
+                    }
+                  }
+                }}
+              >
+                {isPlayer ? (
+                  <span className="player-sprite">
+                    <svg width={tileSize - 4} height={tileSize - 4} viewBox="0 0 24 24" fill="none">
+                      <rect x="7" y="2" width="10" height="10" rx="2" fill="var(--accent-primary)"/>
+                      <rect x="6" y="12" width="12" height="10" rx="1" fill="var(--accent-secondary)"/>
+                      <rect x="9" y="5" width="2" height="2" fill="#0a0a0f"/>
+                      <rect x="13" y="5" width="2" height="2" fill="#0a0a0f"/>
+                    </svg>
+                  </span>
+                ) : (
+                  <span className="tile-char">{tileChars[char] || '.'}</span>
+                )}
+              </div>
+            );
+          })
+        )}
+      </div>
+
+      {/* Legend */}
+      <div className="adventure-legend">
+        <span className="legend-item"><span className="legend-sym-P">P</span> Project</span>
+        <span className="legend-item"><span className="legend-sym-A">A</span> About</span>
+        <span className="legend-item"><span className="legend-sym-C">C</span> Contact</span>
+        <span className="legend-item"><span className="legend-sym-S">S</span> Skills</span>
+        <span className="legend-item"><span className="legend-sym-player">@</span> You</span>
+      </div>
+
+      {/* Modal */}
+      {modal && (
+        <AdventureModal
+          type={modal.type}
+          data={modal.data}
+          onClose={() => setModal(null)}
+        />
+      )}
+    </div>
+  );
+}
+
+// ===== MAIN APP =====
 function PortfolioSection() {
   return (
     <div className="portfolio-section">
@@ -261,7 +534,7 @@ function App() {
   const [commandHistory, setCommandHistory] = useState([]);
   const [historyIndex, setHistoryIndex] = useState(-1);
   const [theme, setTheme] = useState('terminal');
-  const [view, setView] = useState('terminal'); // 'terminal' | 'portfolio'
+  const [view, setView] = useState('terminal'); // 'terminal' | 'portfolio' | 'adventure'
   const inputRef = useRef(null);
   const bodyRef = useRef(null);
   const terminalRef = useRef(null);
@@ -526,7 +799,7 @@ function App() {
         <div className="header-subtitle">{profile.title}</div>
       </header>
 
-      {/* View toggle: terminal / portfolio */}
+      {/* View toggle: terminal / portfolio / adventure */}
       <div className="view-toggle">
         <button
           className={`view-btn ${view === 'terminal' ? 'active' : ''}`}
@@ -539,6 +812,12 @@ function App() {
           onClick={() => setView('portfolio')}
         >
           Portfolio
+        </button>
+        <button
+          className={`view-btn ${view === 'adventure' ? 'active' : ''}`}
+          onClick={() => setView('adventure')}
+        >
+          Adventure
         </button>
       </div>
 
@@ -618,6 +897,9 @@ function App() {
 
       {/* Portfolio view */}
       {view === 'portfolio' && <PortfolioSection />}
+
+      {/* Adventure view */}
+      {view === 'adventure' && <AdventureSection />}
 
       {/* Theme toggle */}
       <div className="theme-toggle">

@@ -80,23 +80,36 @@ export const projects = [
   },
 ];
 
-// ===== ASCII ART BANNERS (randomly selected on load) =====
+// ===== ASCII ART BANNERS (randomization ready — activate later) =====
 export const asciiBanners = [
-  // 1. Pixel game controller
+  // 1. Blocky "WUYOU" logo (currently active)
   {
     lines: [
-      { text: '         ████████████████          ', type: 'purple', tight: true },
-      { text: '      ████░░░░░░░░░░░░░░████      ', type: 'purple', tight: true },
-      { text: '    ████  ░░  ████  ░░  ████    ', type: 'purple', tight: true },
-      { text: '   ██████  ░░██████  ░░██████   ', type: 'purple', tight: true },
-      { text: '   ████████░░████████░░████████ ', type: 'purple', tight: true },
-      { text: '  ████████████      ████████████ ', type: 'purple', tight: true },
-      { text: '  ██  WU YOU  ██  GAME DEV  ██  ', type: 'green', tight: true },
-      { text: '   ██          ████        ██   ', type: 'purple', tight: true },
-      { text: '    ██████████████████████████    ', type: 'purple', tight: true },
+      { text: '  ██╗    ██╗██╗   ██╗    ██╗   ██╗ ██████╗ ██╗   ██╗ ', type: 'purple', tight: true },
+      { text: '  ██║    ██║██║   ██║    ╚██╗ ██╔╝██╔═══██╗██║   ██║ ', type: 'purple', tight: true },
+      { text: '  ██║ █╗ ██║██║   ██║     ╚████╔╝ ██║   ██║██║   ██║ ', type: 'purple', tight: true },
+      { text: '  ██║███╗██║██║   ██║      ╚██╔╝  ██║   ██║██║   ██║ ', type: 'purple', tight: true },
+      { text: '  ╚███╔███╔╝╚██████╔╝       ██║   ╚██████╔╝╚██████╔╝ ', type: 'purple', tight: true },
+      { text: '   ╚══╝╚══╝  ╚═════╝        ╚═╝    ╚═════╝  ╚═════╝  ', type: 'purple', tight: true },
+      { text: '                                                          ', type: 'dim', tight: true },
+      { text: '         GAME DEV  +  AI RESEARCHER  @  SJTU           ', type: 'green', tight: true },
     ],
   },
-  // 2. ASCII character / cyber warrior
+  // 2. Terminal box — TODO: replace with your own art
+  {
+    lines: [
+      { text: '╔══════════════════════════════════════╗', type: 'purple', tight: true },
+      { text: '║  ██████╗ ██╗   ██╗ █████╗ ██████╗  ║', type: 'purple', tight: true },
+      { text: '║  ██╔══██╗╚██╗ ██╔╝██╔══██╗██╔══██╗ ║', type: 'purple', tight: true },
+      { text: '║  ██████╔╝ ╚████╔╝ ███████║██║  ██║ ║', type: 'purple', tight: true },
+      { text: '║  ██╔══██╗  ╚██╔╝  ██╔══██║██║  ██║ ║', type: 'purple', tight: true },
+      { text: '║  ██║  ██║   ██║   ██║  ██║██████╔╝ ║', type: 'purple', tight: true },
+      { text: '║  ╚═╝  ╚═╝   ╚═╝   ╚═╝  ╚═╝╚═════╝  ║', type: 'purple', tight: true },
+      { text: '║            @ xplon / SJTU             ║', type: 'green', tight: true },
+      { text: '╚══════════════════════════════════════╝', type: 'purple', tight: true },
+    ],
+  },
+  // 3. Pixel robot — TODO: replace with your own art
   {
     lines: [
       { text: '      ████████████        ', type: 'purple', tight: true },
@@ -111,52 +124,12 @@ export const asciiBanners = [
       { text: '       AI RESEARCHER       ', type: 'cyan', tight: true },
     ],
   },
-  // 3. Terminal box art
-  {
-    lines: [
-      { text: '╔══════════════════════════════════════╗', type: 'purple', tight: true },
-      { text: '║  ██████╗ ██╗   ██╗ █████╗ ██████╗  ║', type: 'purple', tight: true },
-      { text: '║  ██╔══██╗╚██╗ ██╔╝██╔══██╗██╔══██╗ ║', type: 'purple', tight: true },
-      { text: '║  ██████╔╝ ╚████╔╝ ███████║██║  ██║ ║', type: 'purple', tight: true },
-      { text: '║  ██╔══██╗  ╚██╔╝  ██╔══██║██║  ██║ ║', type: 'purple', tight: true },
-      { text: '║  ██║  ██║   ██║   ██║  ██║██████╔╝ ║', type: 'purple', tight: true },
-      { text: '║  ╚═╝  ╚═╝   ╚═╝   ╚═╝  ╚═╝╚═════╝  ║', type: 'purple', tight: true },
-      { text: '║            @ xplon / SJTU             ║', type: 'green', tight: true },
-      { text: '╚══════════════════════════════════════╝', type: 'purple', tight: true },
-    ],
-  },
-  // 4. Spaceship / rocket (game dev flavor)
-  {
-    lines: [
-      { text: '             ██              ', type: 'purple', tight: true },
-      { text: '            ████             ', type: 'purple', tight: true },
-      { text: '           ██████            ', type: 'purple', tight: true },
-      { text: '          ████████           ', type: 'purple', tight: true },
-      { text: '         ██████████          ', type: 'purple', tight: true },
-      { text: '        ████████████         ', type: 'purple', tight: true },
-      { text: '  ████ █████████████ ████     ', type: 'purple', tight: true },
-      { text: '    ██████████████████████    ', type: 'purple', tight: true },
-      { text: '      ████████████████        ', type: 'purple', tight: true },
-      { text: '  GAME DEV ░░ AI RESEARCHER  ', type: 'green', tight: true },
-      { text: '       @ SHANGHAI JIAO TONG  ', type: 'cyan', tight: true },
-    ],
-  },
-  // 5. Blocky "WUYOU" logo
-  {
-    lines: [
-      { text: '  ██   ██  ██████  ██████  ███████  ██████  ██    ██ ', type: 'purple', tight: true },
-      { text: '  ██   ██ ██    ██ ██   ██ ██      ██    ██ ██    ██ ', type: 'purple', tight: true },
-      { text: '  ███████ ██    ██ ██████  █████  ██    ██ ██    ██ ', type: 'purple', tight: true },
-      { text: '  ██   ██ ██    ██ ██   ██ ██      ██    ██  ██  ██  ', type: 'purple', tight: true },
-      { text: '  ██   ██  ██████  ██████  ███████  ██████    ████   ', type: 'purple', tight: true },
-      { text: '                                                          ', type: 'dim', tight: true },
-      { text: '         GAME DEV  +  AI RESEARCHER  @  SJTU           ', type: 'green', tight: true },
-    ],
-  },
 ];
 
-// Pick one randomly on module load (stable per session)
-export const welcomeLines = asciiBanners[Math.floor(Math.random() * asciiBanners.length)].lines.concat([
+// Randomization helper — uncomment to enable:
+// const activeBanner = asciiBanners[Math.floor(Math.random() * asciiBanners.length)];
+// export const welcomeLines = activeBanner.lines.concat([...]);
+export const welcomeLines = asciiBanners[0].lines.concat([
   { blank: true, tight: true },
   { text: '  Welcome to my interactive terminal portfolio.', type: 'dim' },
   { text: '  Type "help" to see available commands.', type: 'dim' },
@@ -312,4 +285,46 @@ export const easterEggs = {
       { blank: true },
     ],
   },
+};
+
+// ===== ADVENTURE MAP =====
+// Map: 22 cols × 14 rows
+// . = floor, # = wall, P = project, A = about, C = contact, S = skills
+const MAP_CHARS = [
+  '######################',  // 0
+  '#....................#',  // 1
+  '#..P...A..........C..#',  // 2
+  '#..P..........####..#',  // 3
+  '#....................#',  // 4
+  '#.......S............#',  // 5
+  '#....................#',  // 6
+  '#..P..........####..#',  // 7
+  '#..P................P#',  // 8
+  '#....................#',  // 9
+  '#.....P.....S........#',  // 10
+  '#....................#',  // 11
+  '#....................#',  // 12
+  '######################',  // 13
+];
+
+// Project tile positions (row/col maps to projects[] index)
+const PROJECT_TILES = [
+  { row: 2, col: 3, projectIdx: 0 },   // Alien Forge
+  { row: 3, col: 3, projectIdx: 1 },   // Answer Quest
+  { row: 8, col: 3, projectIdx: 2 },   // LSTM
+  { row: 8, col: 19, projectIdx: 3 },   // CG Homework
+  { row: 10, col: 5, projectIdx: 4 },  // QQ Bot
+];
+
+export const adventureMap = {
+  chars: MAP_CHARS,
+  rows: MAP_CHARS.length,
+  cols: MAP_CHARS[0].length,
+  tileSize: 28,
+  playerStart: { row: 1, col: 1 },
+  projectTiles: PROJECT_TILES,
+  aboutTile: { row: 2, col: 7 },
+  contactTile: { row: 2, col: 18 },
+  skillsTile: { row: 5, col: 9 },
+  skillsTile2: { row: 10, col: 14 },
 };
